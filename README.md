@@ -3,9 +3,16 @@
 
 
 
+
 Cours de C++ -[Lien vers le cours](https://daphnegiorgi.github.io/mu5mai04/index.html)
 
 Membre du projet : Zeliha Sevgi
 
 
+
+\## Objectif du projet
+
+
+
+L’objectif est de développer un solveur en C++ pour résoudre l’équation de la chaleur par la méthode des éléments finis. Nous testerons le solveur sur un cas  pour vérifier les résultats numériques.
 
