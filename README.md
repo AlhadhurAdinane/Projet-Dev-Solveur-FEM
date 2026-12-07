@@ -6,11 +6,11 @@
 
 Cours de C++ -[Lien vers le cours](https://daphnegiorgi.github.io/mu5mai04/index.html)
 
-Membres du projet : Zeliha Sevgi et Alhadhur Abdallah Adinane
+Membres du projet : Zeliha Sevgi et Alhadhur Abdallah ADINANE
 
 
 
-\## Objectif du projet
+## Objectif du projet
 
 
 
