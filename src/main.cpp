@@ -2,6 +2,7 @@
  using namespace std;
 
  int main(){
-    cout<< " Bienvenue sur notre page !" <<endl;
+    cout<< "Bienvenue sur notre page!" <<endl;
+    
     return 0;
  }
