@@ -1,3 +1,44 @@
-.vs/
+# Repertoires de compilation
 build/
+build-*/
 out/
+cmake-build-*/
+
+# Fichiers generes par CMake / Ninja / Make
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.ninja
+.ninja_log
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+_deps/
+
+# Binaires, bibliotheques et objets compiles
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# Sorties de simulation et visualisation
+*.vtk
+*.vtu
+*.pvd
+*.msh
+*.dat
+*.csv
+
+# Editeurs et environnements locaux
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
