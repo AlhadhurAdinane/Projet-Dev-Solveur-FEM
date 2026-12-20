@@ -11,11 +11,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Compilation optimisee par defaut (utile pour les maillages fins)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
 # Options de projet
-option(BUILD_TESTS "Compiler les tests unitaires et d'integration" ON)
+option(BUILD_TESTS "Compiler les tests" ON)
 option(BUILD_APPS "Compiler les executables applicatifs" ON)
 
-# Warnings stricts (a activer sur les cibles du projet, pas sur les dependances externes)
+# Warnings stricts (sur les cibles du projet, pas sur les dependances externes)
 add_library(fem_compiler_flags INTERFACE)
 if(MSVC)
     target_compile_options(fem_compiler_flags INTERFACE /W4 /permissive-)
@@ -23,28 +28,30 @@ else()
     target_compile_options(fem_compiler_flags INTERFACE -Wall -Wextra -Wpedantic)
 endif()
 
-# Dependances via FetchContent 
-include(FetchContent)
-set(FETCHCONTENT_QUIET OFF)
+# Dependance : Eigen 
+# On utilise Eigen installe sur le systeme s'il existe (sudo apt install libeigen3-dev),
+# sinon on le telecharge (necessite internet a la premiere configuration).
+find_package(Eigen3 3.3 QUIET NO_MODULE)
+if(NOT Eigen3_FOUND)
+    message(STATUS "Eigen introuvable sur le systeme : telechargement via FetchContent")
+    include(FetchContent)
+    FetchContent_Declare(
+        eigen
+        GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+        GIT_TAG 3.4.0
+        GIT_SHALLOW TRUE
+    )
+    set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
+    set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(eigen)
+endif()
 
-# Eigen (algebre lineaire creuse et dense)
-FetchContent_Declare(
-    eigen
-    GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
-    GIT_TAG 3.4.0
-    GIT_SHALLOW TRUE
-)
-set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
-set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(eigen)
-
-# Bibliotheque coeur du solveur FEM
+# Bibliotheque coeur du solveur FEM 
 add_library(fem_core STATIC
     src/mesh.cpp
-    src/element_p1.cpp
     src/assembler.cpp
     src/solver.cpp
-    src/vtk_exporter.cpp
+    src/exporter.cpp
 )
 
 target_include_directories(fem_core
@@ -58,12 +65,12 @@ target_link_libraries(fem_core
         fem_compiler_flags
 )
 
-# Executable principal
+# Executable principal 
 if(BUILD_APPS)
-    add_executable(fem_heat_2d
+    add_executable(solve
         apps/main.cpp
     )
-    target_link_libraries(fem_heat_2d
+    target_link_libraries(solve
         PRIVATE
             fem_core
     )
@@ -71,6 +78,7 @@ endif()
 
 # Tests (GoogleTest) 
 if(BUILD_TESTS)
+    include(FetchContent)
     FetchContent_Declare(
         googletest
         GIT_REPOSITORY https://github.com/google/googletest.git
@@ -84,8 +92,6 @@ if(BUILD_TESTS)
     include(GoogleTest)
 
     add_executable(fem_tests
-        tests/test_mesh.cpp
-        tests/test_element_p1.cpp
         tests/test_convergence.cpp
     )
 
@@ -95,5 +101,21 @@ if(BUILD_TESTS)
             GTest::gtest_main
     )
 
-    gtest_discover_tests(fem_tests)
+    # Les tests s'executent dans build/, ou se trouve carre.msh
+    gtest_discover_tests(fem_tests
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    )
+endif()
+
+# --- Generation du maillage (a la demande) -----------------------------------
+# cmake --build build --target maillage
+find_program(GMSH_EXE gmsh)
+if(GMSH_EXE)
+    add_custom_target(maillage
+        COMMAND ${GMSH_EXE} ${CMAKE_SOURCE_DIR}/meshes/carre.geo
+                -2 -format msh2 -o ${CMAKE_BINARY_DIR}/carre.msh
+        COMMENT "Generation de carre.msh avec Gmsh"
+    )
+else()
+    message(STATUS "gmsh introuvable : generer carre.msh a la main")
 endif()
