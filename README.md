@@ -69,7 +69,11 @@ Projet_SolveurFEM/
 │   ├── assembler.hpp         # matrices élémentaires P1, assemblage de K et F
 │   ├── solver.hpp            # Dirichlet par tag + résolution
 │   └── exporter.hpp          # export gnuplot et Gmsh
-├── src/                      # implémentation (mesh, assembler, solver, exporter)
+├── src/                      # implémentation (mesh, assembler, solver, exporter)               
+│   ├── mesh.cpp
+│   ├── assembler.cpp
+│   ├── solver.cpp
+│   └── exporter.cpp                     
 ├── apps/
 │   └── main.cpp              # programme de validation
 ├── tests/
