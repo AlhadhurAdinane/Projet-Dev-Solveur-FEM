@@ -22,25 +22,24 @@ fem-solver-cpp/
 ├── CMakeLists.txt
 ├── .gitignore
 ├── README.md
-├── meshes/
-│   └── geometry.geo
 ├── include/
-│   ├── mesh.hpp          # struct Mesh + lecture du .msh de Gmsh
-│   ├── assembler.hpp     # matrice élémentaire P1 + assemblage de K et F
-│   ├── solver.hpp        # conditions de Dirichlet + résolution (Eigen)
-│   └── exporter.hpp      # export gnuplot (maillage et solution)
+│   └── fem/
+│       ├── mesh.hpp             # Classe Mesh + structs Node, ElementP1, BoundaryEdge
+│       ├── element_p1.hpp       # Classe TriangleP1 (aire, gradients, matrices élémentaires)
+│       ├── assembler.hpp        # Classe Assembler (assemblage K et F, flux de Neumann)
+│       ├── solver.hpp           # Classe solver (Triplets, Dirichlet, solveur Eigen)
+│       └── vtk_exporter.hpp     # Classe VtkExporter (sortie .vtk pour ParaView)
 ├── src/
 │   ├── mesh.cpp
+│   ├── element_p1.cpp
 │   ├── assembler.cpp
 │   ├── solver.cpp
-│   └── exporter.cpp
+│   └── vtk_exporter.cpp
 ├── apps/
-│   └── main.cpp
-├── scripts/
-│   ├── plot_mesh.gp
-│   └── plot_solution.gp
+│   └── main.cpp                 # Point d'entrée (ex. conduction thermique 2D sur carré)
 └── tests/
+    ├── test_mesh.cpp
+    ├── test_element_p1.cpp
     └── test_convergence.cpp
-    
 ```
-
+## Comman

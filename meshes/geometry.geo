@@ -1,8 +1,7 @@
 Mesh.MshFileVersion = 2.2;
 Mesh.Algorithm = 6;
 
-DefineConstant[ h = {0.05, Name "h"} ];
-
+h = 0.05;
 Point(1) = {0, 0, 0, h};
 Point(2) = {1, 0, 0, h};
 Point(3) = {1, 1, 0, h};
