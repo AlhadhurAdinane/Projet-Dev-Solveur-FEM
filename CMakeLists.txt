@@ -112,10 +112,25 @@ endif()
 find_program(GMSH_EXE gmsh)
 if(GMSH_EXE)
     add_custom_target(maillage
-        COMMAND ${GMSH_EXE} ${CMAKE_SOURCE_DIR}/meshes/carre.geo
-                -2 -format msh2 -o ${CMAKE_BINARY_DIR}/carre.msh
+        COMMAND ${GMSH_EXE} ${CMAKE_SOURCE_DIR}/meshes/geometry.geo
+                -2 -format msh2 -o ${CMAKE_BINARY_DIR}/mesh.msh
         COMMENT "Generation de carre.msh avec Gmsh"
     )
 else()
     message(STATUS "gmsh introuvable : generer carre.msh a la main")
+endif()
+# --- Maillages du test de convergence ----------------------------------------
+# cmake --build build --target maillages_convergence
+if(GMSH_EXE)
+    set(MAILLAGES_CONV "")
+    foreach(h 0.2 0.1 0.05 0.025)
+        set(sortie ${CMAKE_BINARY_DIR}/mesh_h${h}.msh)
+        add_custom_command(
+            OUTPUT ${sortie}
+            COMMAND ${GMSH_EXE} ${CMAKE_SOURCE_DIR}/meshes/geometry.geo
+                    -setnumber h ${h} -2 -format msh2 -o ${sortie}
+            DEPENDS ${CMAKE_SOURCE_DIR}/meshes/geometry.geo)
+        list(APPEND MAILLAGES_CONV ${sortie})
+    endforeach()
+    add_custom_target(maillages_convergence DEPENDS ${MAILLAGES_CONV})
 endif()
