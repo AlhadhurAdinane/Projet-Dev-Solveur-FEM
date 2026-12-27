@@ -1,0 +1,31 @@
+# Doxyfile minimal : seules les options modifiees sont listees,
+# les autres gardent leur valeur par defaut. Generation : doxygen Doxyfile
+# (ou : cmake --build build --target doc). Resultat : docs/doxygen/html/index.html
+
+PROJECT_NAME           = "Projet SolveurFEM"
+PROJECT_BRIEF          = "Solveur elements finis P1 2D pour l'equation de Laplace"
+OUTPUT_LANGUAGE        = French
+OUTPUT_DIRECTORY       = docs/doxygen
+
+# Fichiers a documenter (tests et programme principal exclus)
+INPUT                  = include src docs/mainpage.dox
+FILE_PATTERNS          = *.hpp *.cpp *.dox
+RECURSIVE              = YES
+FULL_PATH_NAMES        = NO
+
+# Seuls les elements documentes apparaissent ; les oublis sont signales en avertissements
+EXTRACT_ALL            = NO
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+
+# Sorties
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+SOURCE_BROWSER         = YES
+BUILTIN_STL_SUPPORT    = YES
+
+# Formules mathematiques (\f$ ... \f$) rendues par MathJax
+USE_MATHJAX            = YES
+
+# Pas besoin de Graphviz
+HAVE_DOT               = NO
