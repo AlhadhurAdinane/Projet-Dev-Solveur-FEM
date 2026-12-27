@@ -107,7 +107,7 @@ if(BUILD_TESTS)
     )
 endif()
 
-# --- Generation du maillage (a la demande) -----------------------------------
+# Generation du maillage (a la demande) 
 # cmake --build build --target maillage
 find_program(GMSH_EXE gmsh)
 if(GMSH_EXE)
@@ -119,7 +119,7 @@ if(GMSH_EXE)
 else()
     message(STATUS "gmsh introuvable : generer carre.msh a la main")
 endif()
-# --- Maillages du test de convergence ----------------------------------------
+# Maillages du test de convergence 
 # cmake --build build --target maillages_convergence
 if(GMSH_EXE)
     set(MAILLAGES_CONV "")
@@ -133,4 +133,14 @@ if(GMSH_EXE)
         list(APPEND MAILLAGES_CONV ${sortie})
     endforeach()
     add_custom_target(maillages_convergence DEPENDS ${MAILLAGES_CONV})
+endif()
+
+# Documentation Doxygen 
+find_package(Doxygen QUIET)
+if(DOXYGEN_FOUND)
+    add_custom_target(doc
+        COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_SOURCE_DIR}/Doxyfile
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Generation de la documentation (docs/doxygen/html)"
+        VERBATIM)
 endif()
