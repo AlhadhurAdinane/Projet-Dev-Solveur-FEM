@@ -1,0 +1,39 @@
+/**
+ * @mainpage Projet SolveurFEM
+ *
+ * Mini solveur éléments finis P1 en C++17 pour l'équation de Laplace 2D, avec maillage
+ * généré par Gmsh et algèbre linéaire creuse d'Eigen.
+ *
+ * @section modele Problème résolu
+ *
+ * On cherche \f$u\f$ sur un domaine \f$\Omega\f$ tel que
+ * \f[ -\Delta u = f \ \text{dans } \Omega, \qquad u = g \ \text{sur } \Gamma_D, \qquad
+ *     \partial_n u = 0 \ \text{sur } \Gamma_N. \f]
+ * Avec des éléments P1 (fonctions affines par triangle), on obtient le système linéaire
+ * \f$K u = F\f$ où \f$K\f$ est la matrice de rigidité et \f$F\f$ le second membre.
+ *
+ * @section architecture Architecture
+ *
+ * | Module            | Rôle                                                              |
+ * |-------------------|-------------------------------------------------------------------|
+ * | mesh.hpp          | Structure Mesh et lecture du fichier `.msh` de Gmsh               |
+ * | assembler.hpp     | Matrices élémentaires P1 et assemblage de \f$K\f$ et \f$F\f$      |
+ * | solver.hpp        | Conditions de Dirichlet par tag, résolution (Cholesky creux)      |
+ * | exporter.hpp      | Export du maillage et de la solution (gnuplot, Gmsh)              |
+ *
+ * @section chaine Chaîne de calcul
+ *
+ * -# `geometry.geo` → Gmsh → `mesh.msh`
+ * -# lire_msh() → Mesh
+ * -# assembler() → \f$K\f$, \f$F\f$
+ * -# resoudre() → \f$u\f$ (Dirichlet imposé par tag)
+ * -# exporter_pos() ou exporter_solution() → visualisation
+ *
+ * @section conventions Conventions
+ *
+ *  - Maillage au format **Gmsh 2.2 ASCII** (`-format msh2`).
+ *  - Indices de nœuds numérotés à partir de 0.
+ *  - Tags du carré unité : 1 = bas, 2 = droite, 3 = haut, 4 = gauche, 10 = surface.
+ *
+ * Voir aussi le fichier `README.md` pour la compilation et l'utilisation.
+ */
