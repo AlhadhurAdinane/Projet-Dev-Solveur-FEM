@@ -3,7 +3,7 @@ build/
 build-*/
 out/
 cmake-build-*/
-
+docs/doxygen/
 # Fichiers generes par CMake / Ninja / Make
 CMakeCache.txt
 CMakeFiles/
