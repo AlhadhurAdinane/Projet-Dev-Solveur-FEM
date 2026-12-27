@@ -42,3 +42,4 @@ _deps/
 *~
 .DS_Store
 Thumbs.db
+docs/doxygen/
