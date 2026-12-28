@@ -29,6 +29,9 @@ int main() {
     Eigen::VectorXd u = resoudre(K, F, m, { { 4, 1.0 },{ 2, 2.0 } });
 
     exporter_pos(m, u, "solution.pos");
+    exporter_maillage(m, "maillage");
+    exporter_solution(m, u, "solution.dat");
+
 
     // Comparer la solution numérique à u(x, y) = 1 + x
     double erreur_max = 0.0;
