@@ -9,6 +9,7 @@
 // Sur un triangle d'aire A, les fonctions de forme sont affines et leur gradient est constant :
 //     grad(phi_i) = (b_i, c_i) / (2A)
 //     Ke(i,j) = integrale de grad(phi_i).grad(phi_j) = (b_i*b_j + c_i*c_j) / (4A)
+
 static void matrice_elementaire(const double x[3], const double y[3],
                                 std::array<std::array<double, 3>, 3>& Ke,
                                 double& aire) {
@@ -21,6 +22,7 @@ static void matrice_elementaire(const double x[3], const double y[3],
         for (int j = 0; j < 3; ++j)
             Ke[i][j] = (b[i] * b[j] + c[i] * c[j]) / (4.0 * aire);
 }
+
 
 void assembler(const Mesh& m,
                const std::function<double(double, double)>& f,
