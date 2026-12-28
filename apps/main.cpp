@@ -5,6 +5,7 @@
 #include "mesh.hpp"
 #include "assembler.hpp"
 #include "solver.hpp"
+#include "exporter.hpp"
 
 using namespace std;
 
@@ -19,15 +20,17 @@ int main() {
             << m.noeuds_du_tag(tag).size() << " noeuds\n";
     }
 
-    // Assembler le problème de Laplace avec f = 0.
+    // Assembler le problème de Laplace avec f = 0
     SpMat K;
     Eigen::VectorXd F;
     assembler(m, [](double, double) { return 0.0; }, K, F);
 
-    // Tag 4 : bord gauche à 1. Tag 2 : bord droit à 2.
+    // Tag 4 : bord gauche à 1. Tag 2 : bord droit à 2
     Eigen::VectorXd u = resoudre(K, F, m, { { 4, 1.0 },{ 2, 2.0 } });
 
-    // Comparer la solution numérique à u(x, y) = 1 + x.
+    exporter_pos(m, u, "solution.pos");
+
+    // Comparer la solution numérique à u(x, y) = 1 + x
     double erreur_max = 0.0;
     for (Eigen::Index i = 0; i < u.size(); ++i) {
         const double x = m.noeuds[i][0];
@@ -44,3 +47,4 @@ int main() {
 
     return 0;
 }
+
