@@ -28,7 +28,7 @@ else()
     target_compile_options(fem_compiler_flags INTERFACE -Wall -Wextra -Wpedantic)
 endif()
 
-# Dependance : Eigen 
+# Dependance : Eigen
 # On utilise Eigen installe sur le systeme s'il existe (sudo apt install libeigen3-dev),
 # sinon on le telecharge (necessite internet a la premiere configuration).
 find_package(Eigen3 3.3 QUIET NO_MODULE)
@@ -46,7 +46,7 @@ if(NOT Eigen3_FOUND)
     FetchContent_MakeAvailable(eigen)
 endif()
 
-# Bibliotheque coeur du solveur FEM 
+# Bibliotheque coeur du solveur FEM
 add_library(fem_core STATIC
     src/mesh.cpp
     src/assembler.cpp
@@ -65,7 +65,7 @@ target_link_libraries(fem_core
         fem_compiler_flags
 )
 
-# Executable principal 
+# Executable principal
 if(BUILD_APPS)
     add_executable(solve
         apps/main.cpp
@@ -76,7 +76,7 @@ if(BUILD_APPS)
     )
 endif()
 
-# Tests (GoogleTest) 
+# Tests (GoogleTest)
 if(BUILD_TESTS)
     include(FetchContent)
     FetchContent_Declare(
@@ -101,41 +101,49 @@ if(BUILD_TESTS)
             GTest::gtest_main
     )
 
-    # Les tests s'executent dans build/, ou se trouve carre.msh
+    # Le test lit les fichiers mesh_h*.msh dans le dossier de compilation.
     gtest_discover_tests(fem_tests
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     )
 endif()
 
-# Generation du maillage (a la demande) 
+# Generation du maillage (a la demande)
 # cmake --build build --target maillage
 find_program(GMSH_EXE gmsh)
 if(GMSH_EXE)
     add_custom_target(maillage
-        COMMAND ${GMSH_EXE} ${CMAKE_SOURCE_DIR}/meshes/geometry.geo
-                -2 -format msh2 -o ${CMAKE_BINARY_DIR}/mesh.msh
-        COMMENT "Generation de carre.msh avec Gmsh"
+        COMMAND "${GMSH_EXE}" "${CMAKE_SOURCE_DIR}/meshes/geometry.geo"
+                -2 -format msh2 -o "${CMAKE_BINARY_DIR}/mesh.msh"
+        COMMENT "Generation de mesh.msh avec Gmsh"
+        VERBATIM
     )
 else()
-    message(STATUS "gmsh introuvable : generer carre.msh a la main")
+    message(STATUS "gmsh introuvable : renseigner GMSH_EXE ou generer les maillages a la main")
 endif()
-# Maillages du test de convergence 
+
+# Maillages du test de convergence
 # cmake --build build --target maillages_convergence
 if(GMSH_EXE)
     set(MAILLAGES_CONV "")
     foreach(h 0.2 0.1 0.05 0.025)
-        set(sortie ${CMAKE_BINARY_DIR}/mesh_h${h}.msh)
+        set(sortie "${CMAKE_BINARY_DIR}/mesh_h${h}.msh")
         add_custom_command(
-            OUTPUT ${sortie}
-            COMMAND ${GMSH_EXE} ${CMAKE_SOURCE_DIR}/meshes/geometry.geo
-                    -setnumber h ${h} -2 -format msh2 -o ${sortie}
-            DEPENDS ${CMAKE_SOURCE_DIR}/meshes/geometry.geo)
+            OUTPUT "${sortie}"
+            COMMAND "${GMSH_EXE}" "${CMAKE_SOURCE_DIR}/meshes/geometry.geo"
+                    -setnumber h ${h} -2 -format msh2 -o "${sortie}"
+            DEPENDS "${CMAKE_SOURCE_DIR}/meshes/geometry.geo"
+            VERBATIM
+        )
         list(APPEND MAILLAGES_CONV ${sortie})
     endforeach()
     add_custom_target(maillages_convergence DEPENDS ${MAILLAGES_CONV})
+
+    if(BUILD_TESTS)
+        add_dependencies(fem_tests maillages_convergence)
+    endif()
 endif()
 
-# Documentation Doxygen 
+# Documentation Doxygen
 find_package(Doxygen QUIET)
 if(DOXYGEN_FOUND)
     add_custom_target(doc
@@ -144,3 +152,4 @@ if(DOXYGEN_FOUND)
         COMMENT "Generation de la documentation (docs/doxygen/html)"
         VERBATIM)
 endif()
+
