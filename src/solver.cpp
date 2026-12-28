@@ -18,7 +18,8 @@ Eigen::VectorXd resoudre(SpMat K,
         throw runtime_error("Aucune condition de Dirichlet");
     }
 
-    // Repérer les nœuds de Dirichlet et stocker les valeurs prescrites.
+    // Repérer les nœuds de Dirichlet et stocker les valeurs prescrites
+    
     for (const auto& [tag, valeur] : dirichlet) {
         const auto noeuds = m.noeuds_du_tag(tag);
 
@@ -32,10 +33,11 @@ Eigen::VectorXd resoudre(SpMat K,
         }
     }
 
-    // Reporter les valeurs prescrites au second membre.
+    // Reporter les valeurs prescrites au second membre
     F -= K * g;
 
-    // Conserver les coefficients entre les nœuds libres.
+    // Conserver les coefficients entre les nœuds libres
+    
     vector<Eigen::Triplet<double>> coefficients;
 
     for (Eigen::Index k = 0; k < K.outerSize(); ++k) {
@@ -46,7 +48,7 @@ Eigen::VectorXd resoudre(SpMat K,
         }
     }
 
-    // Imposer l'équation u(i) = g(i) aux nœuds de Dirichlet.
+    // Imposer l'équation u(i) = g(i) aux nœuds de Dirichlet
     for (Eigen::Index i = 0; i < n; ++i) {
         if (impose[i]) {
             coefficients.emplace_back(i, i, 1.0);
