@@ -28,6 +28,17 @@ using SpMat = Eigen::SparseMatrix<double>;
  * @param[in]  f Second membre \f$f(x, y)\f$.
  * @param[out] K Matrice de rigidité (creuse, N × N, N = nombre de nœuds).
  * @param[out] F Second membre (vecteur de taille N).
+ *
+ * @par Exemple
+ * @code{.cpp}
+ * auto f = [](double x, double y) { return 1.0; };   // f = 1
+ * SpMat K;
+ * Eigen::VectorXd F;
+ * assembler(m, f, K, F);
+ * // Vérifications : K * (vecteur de 1) = 0 et la somme de F vaut l'aire du domaine
+ * @endcode
+ *
+ * @see resoudre(), @ref tutoriel
  */
 void assembler(const Mesh& m,
                const std::function<double(double, double)>& f,

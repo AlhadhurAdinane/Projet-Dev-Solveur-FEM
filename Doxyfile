@@ -8,7 +8,7 @@ OUTPUT_LANGUAGE        = French
 OUTPUT_DIRECTORY       = docs/doxygen
 
 # Fichiers a documenter (tests et programme principal exclus)
-INPUT                  = include src docs/mainpage.dox
+INPUT                  = include src docs/mainpage.dox docs/tutoriel.dox
 FILE_PATTERNS          = *.hpp *.cpp *.dox
 RECURSIVE              = YES
 FULL_PATH_NAMES        = NO

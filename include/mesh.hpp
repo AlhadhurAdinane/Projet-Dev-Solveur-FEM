@@ -31,6 +31,12 @@ struct Mesh {
      *
      * @param tag Numéro du groupe physique (`Physical Curve`) du fichier `.geo`.
      * @return Indices (0-based) des nœuds, sans doublon. Vide si le tag n'existe pas.
+     *
+     * @par Exemple
+     * @code{.cpp}
+     * for (int i : m.noeuds_du_tag(1))      // nœuds du côté « bas »
+     *     std::cout << m.noeuds[i][0] << " " << m.noeuds[i][1] << "\n";
+     * @endcode
      */
     std::vector<int> noeuds_du_tag(int tag) const;
 };
@@ -46,5 +52,13 @@ struct Mesh {
  * @return Le maillage lu.
  * @throws std::runtime_error si le fichier est introuvable, s'il est au format 4 ou plus,
  *         ou si le maillage est vide (groupes physiques oubliés dans le `.geo`).
+ *
+ * @par Exemple
+ * @code{.cpp}
+ * Mesh m = lire_msh("mesh.msh");
+ * std::cout << m.noeuds.size() << " noeuds, " << m.triangles.size() << " triangles\n";
+ * @endcode
+ *
+ * @see assembler(), @ref tutoriel
  */
 Mesh lire_msh(const std::string& nom);

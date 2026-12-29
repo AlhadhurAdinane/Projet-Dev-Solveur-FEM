@@ -1,0 +1,162 @@
+/**
+ * @page tutoriel Tutoriel : du maillage à la visualisation
+ *
+ * Cette page suit le programme de bout en bout : on résout
+ * \f$-\Delta u = f\f$ sur le carré unité avec \f$u = 0\f$ sur le bord, puis on visualise la
+ * solution. Les extraits ci-dessous forment un programme complet, reproduit en entier à la
+ * fin de la page (@ref tuto_complet).
+ *
+ * @section tuto_maillage 1. Générer le maillage avec Gmsh
+ *
+ * La géométrie est décrite dans `meshes/geometry.geo` (carré unité, un groupe physique par côté).
+ * Le fichier de maillage doit être au **format 2.2 ASCII** :
+ *
+ * @code{.sh}
+ * gmsh meshes/geometry.geo -2 -format msh2 -o build/mesh.msh
+ * @endcode
+ *
+ * Les groupes physiques (« tags ») du `.geo` permettent de désigner chaque côté :
+ * 1 = bas, 2 = droite, 3 = haut, 4 = gauche.
+ *
+ * @section tuto_lecture 2. Lire le maillage
+ *
+ * lire_msh() lit le fichier et remplit une structure Mesh. Les indices de nœuds sont
+ * convertis pour commencer à 0.
+ *
+ * @code{.cpp}
+ * Mesh m = lire_msh("mesh.msh");
+ * std::cout << m.noeuds.size() << " noeuds, " << m.triangles.size() << " triangles\n";
+ *
+ * // Les nœuds du côté « bas » (tag 1)
+ * for (int i : m.noeuds_du_tag(1))
+ *     std::cout << m.noeuds[i][0] << " " << m.noeuds[i][1] << "\n";
+ * @endcode
+ *
+ * Si le fichier est introuvable, au format 4 ou sans groupes physiques, lire_msh() lève une
+ * exception `std::runtime_error` dont le message indique la cause.
+ *
+ * @section tuto_assemblage 3. Assembler le système
+ *
+ * assembler() calcule, triangle par triangle, la matrice élémentaire P1 et la place dans la
+ * matrice creuse \f$K\f$. Le second membre \f$F\f$ est calculé avec \f$f\f$ évaluée au
+ * barycentre de chaque triangle. Le second membre \f$f\f$ est une fonction de \f$(x, y)\f$ :
+ *
+ * @code{.cpp}
+ * const double pi = std::acos(-1.0);
+ * auto f = [pi](double x, double y) {
+ *     return 2 * pi * pi * std::sin(pi * x) * std::sin(pi * y);
+ * };
+ *
+ * SpMat K;               // matrice de rigidité (creuse)
+ * Eigen::VectorXd F;     // second membre
+ * assembler(m, f, K, F);
+ * @endcode
+ *
+ * À ce stade, aucune condition aux limites n'est imposée : \f$K\f$ est singulière.
+ *
+ * @section tuto_resolution 4. Imposer Dirichlet et résoudre
+ *
+ * resoudre() reçoit une table `{tag, valeur}` : pour chaque tag, la valeur de \f$u\f$ imposée
+ * sur ce côté. Un côté absent de la table garde la condition de Neumann homogène.
+ *
+ * @code{.cpp}
+ * // u = 0 sur les quatre côtés
+ * Eigen::VectorXd u = resoudre(K, F, m, {{1, 0.0}, {2, 0.0}, {3, 0.0}, {4, 0.0}});
+ *
+ * // Autre exemple : u = 0 en bas, u = 1 en haut, Neumann homogène à gauche et à droite
+ * Eigen::VectorXd v = resoudre(K, F, m, {{1, 0.0}, {3, 1.0}});
+ * @endcode
+ *
+ * Le vecteur retourné contient une valeur par nœud, dans le même ordre que Mesh::noeuds.
+ *
+ * @section tuto_verification 5. Vérifier avec la solution exacte
+ *
+ * Pour ce second membre, la solution exacte est \f$u(x,y) = \sin(\pi x)\sin(\pi y)\f$. On peut
+ * donc mesurer l'erreur aux nœuds :
+ *
+ * @code{.cpp}
+ * double err = 0.0;
+ * for (std::size_t i = 0; i < m.noeuds.size(); ++i) {
+ *     double exacte = std::sin(pi * m.noeuds[i][0]) * std::sin(pi * m.noeuds[i][1]);
+ *     err = std::max(err, std::abs(u(i) - exacte));
+ * }
+ * std::cout << "erreur max = " << err << "\n";   // de l'ordre de 1e-3 pour h = 0.05
+ * @endcode
+ *
+ * Pour des éléments P1, diviser la taille de maille \f$h\f$ par 2 divise l'erreur par 4
+ * (ordre 2) : c'est ce que vérifie `tests/test_convergence.cpp`.
+ *
+ * @section tuto_visualisation 6. Exporter et visualiser
+ *
+ * Trois exports sont disponibles :
+ *
+ * @code{.cpp}
+ * exporter_maillage(m, "maillage");          // maillage_triangles.dat, maillage_bord.dat
+ * exporter_solution(m, u, "solution.dat");   // une ligne "x y u" par nœud (gnuplot)
+ * exporter_pos(m, u, "solution.pos");        // format Gmsh
+ * @endcode
+ *
+ * Visualisation dans Gmsh (affichage exact, triangle par triangle) :
+ *
+ * @code{.sh}
+ * gmsh solution.pos                # la solution
+ * gmsh mesh.msh solution.pos       # solution et maillage superposés
+ * @endcode
+ *
+ * Figures PNG avec gnuplot (aucune fenêtre ouverte), depuis `build/` :
+ *
+ * @code{.sh}
+ * gnuplot ../scripts/plot_mesh.gp
+ * gnuplot -e "fichier='solution.dat'; sortie='solution.png'" ../scripts/plot_solution.gp
+ * @endcode
+ *
+ * @section tuto_complet Programme complet
+ *
+ * Voici l'ensemble, à compiler avec les modules du projet (c'est une version simplifiée de
+ * `apps/main.cpp`). Il se lance depuis `build/`, là où se trouve `mesh.msh` :
+ *
+ * @code{.cpp}
+ * #include <algorithm>
+ * #include <cmath>
+ * #include <iostream>
+ *
+ * #include "assembler.hpp"
+ * #include "exporter.hpp"
+ * #include "mesh.hpp"
+ * #include "solver.hpp"
+ *
+ * int main() {
+ *     const double pi = std::acos(-1.0);
+ *
+ *     // 1. Lecture du maillage (format Gmsh 2.2)
+ *     Mesh m = lire_msh("mesh.msh");
+ *     std::cout << m.noeuds.size() << " noeuds, " << m.triangles.size() << " triangles\n";
+ *
+ *     // 2. Assemblage de K et F pour -Delta u = f
+ *     auto f = [pi](double x, double y) {
+ *         return 2 * pi * pi * std::sin(pi * x) * std::sin(pi * y);
+ *     };
+ *     SpMat K;
+ *     Eigen::VectorXd F;
+ *     assembler(m, f, K, F);
+ *
+ *     // 3. Dirichlet u = 0 sur les quatre côtés, puis résolution
+ *     Eigen::VectorXd u = resoudre(K, F, m, {{1, 0.0}, {2, 0.0}, {3, 0.0}, {4, 0.0}});
+ *
+ *     // 4. Vérification : erreur maximale aux nœuds
+ *     double err = 0.0;
+ *     for (std::size_t i = 0; i < m.noeuds.size(); ++i) {
+ *         double exacte = std::sin(pi * m.noeuds[i][0]) * std::sin(pi * m.noeuds[i][1]);
+ *         err = std::max(err, std::abs(u(i) - exacte));
+ *     }
+ *     std::cout << "erreur max = " << err << "\n";
+ *
+ *     // 5. Export pour la visualisation
+ *     exporter_maillage(m, "maillage");
+ *     exporter_solution(m, u, "solution.dat");
+ *     exporter_pos(m, u, "solution.pos");
+ * }
+ * @endcode
+ *
+ * @see Mesh, lire_msh(), assembler(), resoudre(), exporter_pos()
+ */
