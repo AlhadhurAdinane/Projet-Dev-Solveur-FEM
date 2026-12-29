@@ -32,7 +32,6 @@ int main() {
     exporter_maillage(m, "maillage");
     exporter_solution(m, u, "solution.dat");
 
-
     // Comparer la solution numérique à u(x, y) = 1 + x
     double erreur_max = 0.0;
     for (Eigen::Index i = 0; i < u.size(); ++i) {
@@ -47,6 +46,21 @@ int main() {
         cerr << "Le test de la solution affine a echoue.\n";
         return 1;
     }
+
+    // Cas sinus : température nulle sur les quatre bords
+    const double pi = acos(-1.0);
+    SpMat K_sinus;
+    Eigen::VectorXd F_sinus;
+
+    assembler(m, [pi](double x, double y) {
+        return 2.0 * pi * pi * sin(pi * x) * sin(pi * y);
+        }, K_sinus, F_sinus);
+
+    const Eigen::VectorXd u_sinus = resoudre(
+        K_sinus, F_sinus, m, { { 1, 0.0 },{ 2, 0.0 },{ 3, 0.0 },{ 4, 0.0 } });
+
+    exporter_pos(m, u_sinus, "solution_2d.pos");
+    cout << "Cas sinus exporte dans solution_2d.pos\n";
 
     return 0;
 }
