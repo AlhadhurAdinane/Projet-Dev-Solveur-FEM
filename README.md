@@ -196,4 +196,6 @@ pour les éléments finis P1 sur ce cas test.
 ![Température aux nœuds du maillage](docs/figures/solution.png)
 
 *Température calculée aux nœuds. Elle augmente de 1 à 2 de gauche à droite,
-comme le prévoit la solution exacte $u(x,y)=1+x$.*
+comme le prévoit la solution exacte* `u(x, y) = 1 + x`.
+
+
