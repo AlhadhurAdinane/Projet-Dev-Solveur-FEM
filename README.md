@@ -55,17 +55,18 @@ avec `Eigen::SimplicialLDLT`.
 
 | Outil | Rôle | Nécessaire |
 | --- | --- | --- |
-| Compilateur C++17 (g++ ou MSVC) et CMake ≥ 3.16 | Compilation | Oui |
+| Compilateur C++17 (`g++` ou MSVC) et CMake ≥ 3.16 | Compilation | Oui |
 | [Eigen](https://eigen.tuxfamily.org) ≥ 3.3 | Algèbre linéaire creuse | Oui, téléchargé par CMake si absent |
+| Git | Téléchargement des dépendances | Si CMake doit télécharger Eigen ou GoogleTest |
 | [Gmsh](https://gmsh.info) | Génération des maillages et visualisation | Pour générer les maillages |
-| GoogleTest | Tests | Si les tests sont activés, téléchargé par CMake |
-| gnuplot | Figures PNG | Facultatif |
-| Doxygen | Documentation HTML | Facultatif |
+| GoogleTest | Tests | Téléchargé par CMake si les tests sont activés |
+| gnuplot | Création des figures PNG | Facultatif |
+| Doxygen | Génération de la documentation HTML | Facultatif |
 
 Sous Ubuntu ou Debian :
 
 ```bash
-sudo apt install build-essential cmake libeigen3-dev gmsh gnuplot doxygen
+sudo apt install build-essential cmake git libeigen3-dev gmsh gnuplot doxygen
 ```
 
 ## Structure du projet
