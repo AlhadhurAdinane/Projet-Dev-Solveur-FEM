@@ -156,6 +156,20 @@ gnuplot ../scripts/plot_solution.gp
 Les fichiers `maillage.png` et `solution.png` sont créés dans `build`.
 
 
+### Générer la documentation
+
+Si Doxygen est installé et détecté par CMake, lancer cette commande
+depuis la racine du dépôt :
+
+```sh
+cmake --build build --target doc
+```
+
+Ouvrir ensuite `docs/doxygen/html/index.html`.
+
+
+
+
 ## Résultats numériques
 
 ### Vérification du solveur
