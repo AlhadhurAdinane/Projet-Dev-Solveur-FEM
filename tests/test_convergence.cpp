@@ -1,8 +1,9 @@
-
 #include <gtest/gtest.h>
 #include <array>
 #include <cmath>
+#include <functional>
 #include <iostream>
+#include <map>
 
 #include "assembler.hpp"
 #include "solver.hpp"
@@ -11,11 +12,24 @@ using namespace std;
 
 static const double pi = acos(-1.0);
 
-static double solution_exacte(double x) {
+static double solution_exacte_x(double x, double) {
     return 1.0 + x + sin(pi * x);
 }
 
-static double erreur_l2(const Mesh& m, const Eigen::VectorXd& u) {
+static double second_membre_x(double x, double) {
+    return pi * pi * sin(pi * x);
+}
+
+static double solution_exacte_sinus(double x, double y) {
+    return sin(pi * x) * sin(pi * y);
+}
+
+static double second_membre_sinus(double x, double y) {
+    return 2.0 * pi * pi * solution_exacte_sinus(x, y);
+}
+
+static double erreur_l2(const Mesh& m, const Eigen::VectorXd& u,
+    const function<double(double, double)>& exacte) {
     double somme = 0.0;
 
     for (const auto& t : m.triangles) {
@@ -30,8 +44,9 @@ static double erreur_l2(const Mesh& m, const Eigen::VectorXd& u) {
             const int j = t[i];
             const int k = t[(i + 1) % 3];
             const double x = (m.noeuds[j][0] + m.noeuds[k][0]) / 2.0;
+            const double y = (m.noeuds[j][1] + m.noeuds[k][1]) / 2.0;
             const double uh = (u(j) + u(k)) / 2.0;
-            const double difference = uh - solution_exacte(x);
+            const double difference = uh - exacte(x, y);
             somme += aire / 3.0 * difference * difference;
         }
     }
@@ -39,7 +54,9 @@ static double erreur_l2(const Mesh& m, const Eigen::VectorXd& u) {
     return sqrt(somme);
 }
 
-TEST(Convergence, ErreurL2) {
+static void verifier_convergence(const function<double(double, double)>& source,
+    const function<double(double, double)>& exacte,
+    const map<int, double>& dirichlet) {
     const array<const char*, 4> fichiers = {
         "mesh_h0.2.msh", "mesh_h0.1.msh", "mesh_h0.05.msh", "mesh_h0.025.msh"
     };
@@ -51,10 +68,10 @@ TEST(Convergence, ErreurL2) {
 
         SpMat K;
         Eigen::VectorXd F;
-        assembler(m, [](double x, double) { return pi * pi * sin(pi * x); }, K, F);
-        const Eigen::VectorXd u = resoudre(K, F, m, { { 4, 1.0 },{ 2, 2.0 } });
+        assembler(m, source, K, F);
+        const Eigen::VectorXd u = resoudre(K, F, m, dirichlet);
 
-        erreurs[i] = erreur_l2(m, u);
+        erreurs[i] = erreur_l2(m, u, exacte);
         cout << fichiers[i] << " : erreur L2 = " << erreurs[i] << '\n';
 
         ASSERT_GT(erreurs[i], 0.0);
@@ -67,4 +84,13 @@ TEST(Convergence, ErreurL2) {
     const double ordre = log(erreurs.front() / erreurs.back()) / log(8.0);
     cout << "Ordre observe : " << ordre << '\n';
     EXPECT_NEAR(ordre, 2.0, 0.4);
+}
+
+TEST(Convergence, ErreurL2) {
+    verifier_convergence(second_membre_x, solution_exacte_x, { { 4, 1.0 },{ 2, 2.0 } });
+}
+
+TEST(Convergence, ErreurL2Sinus2D) {
+    verifier_convergence(second_membre_sinus, solution_exacte_sinus,
+        { { 1, 0.0 },{ 2, 0.0 },{ 3, 0.0 },{ 4, 0.0 } });
 }
