@@ -74,20 +74,26 @@ sudo apt install build-essential cmake git libeigen3-dev gmsh gnuplot doxygen
 
 ### Compiler le projet
 
-Depuis la racine du dépôt, lancer les commandes suivantes. Sous Windows,
+Depuis la racine du dépôt, configurer le projet avec CMake. Sous Windows,
 utiliser le terminal développeur de Visual Studio.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTS=ON
-cmake --build build --config Release
 ```
 
-Si CMake ne trouve pas Gmsh, relancer la configuration avec le chemin
-vers l’exécutable. Par exemple, sous Windows :
+Si CMake ne trouve pas Gmsh, relancer la configuration en indiquant le
+chemin vers l’exécutable. Sous Windows, par exemple :
 
 ```cmd
 cmake -S . -B build -DBUILD_TESTS=ON -DGMSH_EXE="C:/chemin/vers/gmsh.exe"
 ```
+
+Une fois la configuration terminée, compiler le projet :
+
+```sh
+cmake --build build --config Release
+```
+
 
 ### Générer le maillage et lancer le solveur
 
