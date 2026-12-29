@@ -1,4 +1,4 @@
-# Projet Developpement d'un Solveur FEM 
+# Developpement d'un Solveur FEM 
 
 Solveur en C++17 pour l’équation de Poisson en deux dimensions,
 discrétisée par éléments finis P1. Le problème modélise la conduction
