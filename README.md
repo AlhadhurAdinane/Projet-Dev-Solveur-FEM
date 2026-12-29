@@ -168,6 +168,19 @@ Sur le maillage de 513 nœuds et 944 triangles, l’erreur nodale maximale
 mesurée sous Windows est de $7{,}33\times10^{-15}$. La température augmente
 de gauche à droite et reste constante dans la direction $y$.
 
+
+![Maillage triangulaire du carré unité](docs/figures/maillage.png)
+
+*Maillage du carré unité utilisé pour la vérification du solveur.*
+
+![Température aux nœuds du maillage](docs/figures/solution.png)
+
+*Température calculée aux nœuds. Elle augmente de 1 à 2 de gauche à droite,
+comme le prévoit la solution exacte* `u(x, y) = 1 + x`.
+
+
+
+
 ### Test de convergence
 
 On utilise la solution exacte $u(x,y)=1+x+\sin(\pi x)$, qui correspond
@@ -186,16 +199,3 @@ et du plus fin, est de 1,984. Il est proche de l’ordre deux attendu
 
 
 pour les éléments finis P1 sur ce cas test.
-
-
-
-![Maillage triangulaire du carré unité](docs/figures/maillage.png)
-
-*Maillage du carré unité utilisé pour la vérification du solveur.*
-
-![Température aux nœuds du maillage](docs/figures/solution.png)
-
-*Température calculée aux nœuds. Elle augmente de 1 à 2 de gauche à droite,
-comme le prévoit la solution exacte* `u(x, y) = 1 + x`.
-
-
