@@ -186,3 +186,14 @@ et du plus fin, est de 1,984. Il est proche de l’ordre deux attendu
 
 
 pour les éléments finis P1 sur ce cas test.
+
+
+
+![Maillage triangulaire du carré unité](docs/figures/maillage.png)
+
+*Maillage du carré unité utilisé pour la vérification du solveur.*
+
+![Température aux nœuds du maillage](docs/figures/solution.png)
+
+*Température calculée aux nœuds. Elle augmente de 1 à 2 de gauche à droite,
+comme le prévoit la solution exacte $u(x,y)=1+x$.*
