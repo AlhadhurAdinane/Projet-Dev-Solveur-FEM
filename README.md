@@ -1,55 +1,68 @@
-# Projet Developpement d'un Solveur FEM
+# Projet Developpement d'un Solveur FEM 
 
-Mini solveur par **éléments finis P1** en C++17 pour l'équation de Laplace 2D
-(conduction thermique stationnaire), avec maillage généré par [Gmsh](https://gmsh.info)
-et algèbre linéaire creuse d'[Eigen](https://eigen.tuxfamily.org).
+Solveur en C++17 pour l’équation de Poisson en deux dimensions,
+discrétisée par éléments finis P1. Le problème modélise la conduction
+thermique stationnaire. Le maillage est généré avec [Gmsh](https://gmsh.info)
+et le système linéaire creux est résolu avec [Eigen](https://eigen.tuxfamily.org).
 
-Projet réalisé en binôme dans le cadre du Master Ingénierie Mathématique pour le Calcul
-Scientifique (Sorbonne Université).
+Projet réalisé en binôme par **Zeliha Sevgi** et **Alhadhur Abdallah ADINANE**
+dans le cadre du Master Ingénierie Mathématique pour le Calcul Scientifique
+à Sorbonne Université.
 
-Membre du projet : Zeliha Sevgi et Alhadhur Abdallah ADINANE
-
-Cours de C++ -[Lien vers le cours](https://daphnegiorgi.github.io/mu5mai04/index.html)
+[Cours de C++](https://daphnegiorgi.github.io/mu5mai04/index.html)
 
 ## Problème résolu
 
-On cherche $u$ sur un domaine $\Omega$ tel que
+Sur un domaine $\Omega$, on cherche une température $u$ qui vérifie
 
 $$
--\Delta u = f \ \text{dans } \Omega, \qquad u = g \ \text{sur } \Gamma_D, \qquad
-\partial_n u = 0 \ \text{sur } \Gamma_N .
+-\Delta u = f \quad \text{dans } \Omega, \qquad
+u = g \quad \text{sur } \Gamma_D, \qquad
+\partial_n u = 0 \quad \text{sur } \Gamma_N.
 $$
 
-Les côtés sans condition de Dirichlet gardent la condition naturelle de Neumann homogène
-(bord isolé, en thermique).
+La température est imposée sur $\Gamma_D$. La condition de Neumann homogène
+sur $\Gamma_N$ correspond à un bord isolé. Lorsque $f=0$, on retrouve
+l’équation de Laplace.
 
 ### Méthode
 
-Sur un triangle d'aire $A$ de sommets $(x_i, y_i)$, les fonctions de forme P1 sont affines et
-leur gradient est constant. Avec $b_i = y_j - y_k$ et $c_i = x_k - x_j$ (permutation circulaire
-de $i,j,k$) :
+Sur chaque triangle $T$ d’aire $A$, les fonctions de forme P1 sont affines.
+Leurs gradients sont donc constants sur le triangle. En notant
+$b_i=y_j-y_k$ et $c_i=x_k-x_j$, où $(i,j,k)$ est une permutation circulaire
+des indices des sommets, on obtient
 
 $$
-K^e_{ij} = \frac{b_i b_j + c_i c_j}{4A}, \qquad F^e_i = f(G)\,\frac{A}{3},
+K^e_{ij}=\frac{b_i b_j+c_i c_j}{4A}.
 $$
 
-où $G$ est le barycentre du triangle. Les matrices élémentaires sont assemblées dans la matrice
-creuse $K$. Les conditions de Dirichlet sont imposées par relèvement
-($F \leftarrow F - Kg$), puis le système est résolu par une factorisation de Cholesky creuse
-(`Eigen::SimplicialLDLT`).
+Pour le second membre, on utilise une quadrature au barycentre $G$
+du triangle :
+
+$$
+F^e_i=\int_T f\,\varphi_i\,\mathrm{d}x\,\mathrm{d}y
+\approx f(G)\,\frac{A}{3}.
+$$
+
+Les contributions de chaque triangle sont assemblées dans la matrice
+creuse $K$ et le vecteur $F$. Les valeurs imposées aux nœuds de Dirichlet
+sont reportées au second membre par $F \leftarrow F-Kg$. On modifie ensuite
+les lignes et les colonnes de ces nœuds pour imposer les valeurs de $u$,
+tout en conservant la symétrie du système. La résolution est effectuée
+avec `Eigen::SimplicialLDLT`.
 
 ## Prérequis
 
-| Outil | Rôle | Obligatoire |
-|---|---|---|
-| g++ (C++17) et CMake ≥ 3.16 | compilation | oui |
-| [Eigen](https://eigen.tuxfamily.org) 3.3+ | algèbre linéaire creuse | oui (téléchargé automatiquement s'il est absent) |
-| [Gmsh](https://gmsh.info) | génération du maillage et visualisation | oui |
-| GoogleTest | tests | téléchargé automatiquement |
-| gnuplot | figures PNG | non |
-| Doxygen | documentation | non |
+| Outil | Rôle | Nécessaire |
+| --- | --- | --- |
+| Compilateur C++17 (g++ ou MSVC) et CMake ≥ 3.16 | Compilation | Oui |
+| [Eigen](https://eigen.tuxfamily.org) ≥ 3.3 | Algèbre linéaire creuse | Oui, téléchargé par CMake si absent |
+| [Gmsh](https://gmsh.info) | Génération des maillages et visualisation | Pour générer les maillages |
+| GoogleTest | Tests | Si les tests sont activés, téléchargé par CMake |
+| gnuplot | Figures PNG | Facultatif |
+| Doxygen | Documentation HTML | Facultatif |
 
-Sous Ubuntu / Debian :
+Sous Ubuntu ou Debian :
 
 ```bash
 sudo apt install build-essential cmake libeigen3-dev gmsh gnuplot doxygen
@@ -57,32 +70,31 @@ sudo apt install build-essential cmake libeigen3-dev gmsh gnuplot doxygen
 
 ## Structure du projet
 
-```
+```text
 Projet_SolveurFEM/
 ├── CMakeLists.txt
-├── Doxyfile                  # configuration Doxygen
+├── Doxyfile
 ├── README.md
 ├── meshes/
-│   └── geometry.geo          # géométrie Gmsh (carré unité, h paramétrable)
+│   └── geometry.geo          # Géométrie du carré unité, taille de maille réglable
 ├── include/
-│   ├── mesh.hpp              # struct Mesh + lecture du .msh
-│   ├── assembler.hpp         # matrices élémentaires P1, assemblage de K et F
-│   ├── solver.hpp            # Dirichlet par tag + résolution
-│   └── exporter.hpp          # export gnuplot et Gmsh
-├── src/                      # implémentation (mesh, assembler, solver, exporter)               
+│   ├── mesh.hpp              # Structure du maillage et lecture du format .msh
+│   ├── assembler.hpp         # Assemblage de K et F
+│   ├── solver.hpp            # Conditions de Dirichlet et résolution
+│   └── exporter.hpp          # Export pour Gmsh et gnuplot
+├── src/
 │   ├── mesh.cpp
 │   ├── assembler.cpp
 │   ├── solver.cpp
-│   └── exporter.cpp                     
+│   └── exporter.cpp
 ├── apps/
-│   └── main.cpp              # programme de validation
+│   └── main.cpp              # Programme de validation
 ├── tests/
-│   └── test_convergence.cpp  # test de convergence (GoogleTest)
+│   └── test_convergence.cpp  # Test de convergence avec GoogleTest
 ├── scripts/
-│   ├── plot_mesh.gp          # figure du maillage (PNG)
-│   └── plot_solution.gp      # figure de la solution (PNG)
+│   ├── plot_mesh.gp          # Figure du maillage
+│   └── plot_solution.gp      # Figure des températures aux nœuds
 └── docs/
-    └── mainpage.dox          # page d'accueil Doxygen
+    └── mainpage.dox          # Page d’accueil de la documentation Doxygen
 ```
-
 
