@@ -154,3 +154,35 @@ gnuplot ../scripts/plot_solution.gp
 ```
 
 Les fichiers `maillage.png` et `solution.png` sont créés dans `build`.
+
+
+## Résultats numériques
+
+### Vérification du solveur
+
+On fixe la température à 1 sur le bord gauche et à 2 sur le bord droit.
+Les bords supérieur et inférieur sont isolés et le terme source est nul.
+La solution exacte est $u(x,y)=1+x$.
+
+Sur le maillage de 513 nœuds et 944 triangles, l’erreur nodale maximale
+mesurée sous Windows est de $7{,}33\times10^{-15}$. La température augmente
+de gauche à droite et reste constante dans la direction $y$.
+
+### Test de convergence
+
+On utilise la solution exacte $u(x,y)=1+x+\sin(\pi x)$, qui correspond
+au second membre $f(x,y)=\pi^2\sin(\pi x)$.
+
+| Paramètre de taille $h$ | Erreur $L^2$ |
+| ---: | ---: |
+| 0,200 | 0,0253476 |
+| 0,100 | 0,00667065 |
+| 0,050 | 0,00161709 |
+| 0,025 | 0,000409477 |
+
+Lorsque $h$ est divisé par deux, l’erreur est environ quatre fois plus
+petite. L’ordre observé, estimé à partir du maillage le plus grossier
+et du plus fin, est de 1,984. Il est proche de l’ordre deux attendu
+
+
+pour les éléments finis P1 sur ce cas test.
