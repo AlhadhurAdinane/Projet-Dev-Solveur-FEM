@@ -69,35 +69,6 @@ Sous Ubuntu ou Debian :
 sudo apt install build-essential cmake git libeigen3-dev gmsh gnuplot doxygen
 ```
 
-## Structure du projet
-
-```text
-Projet_SolveurFEM/
-├── CMakeLists.txt
-├── Doxyfile
-├── README.md
-├── meshes/
-│   └── geometry.geo          # Géométrie du carré unité, taille de maille réglable
-├── include/
-│   ├── mesh.hpp              # Structure du maillage et lecture du format .msh
-│   ├── assembler.hpp         # Assemblage de K et F
-│   ├── solver.hpp            # Conditions de Dirichlet et résolution
-│   └── exporter.hpp          # Export pour Gmsh et gnuplot
-├── src/
-│   ├── mesh.cpp
-│   ├── assembler.cpp
-│   ├── solver.cpp
-│   └── exporter.cpp
-├── apps/
-│   └── main.cpp              # Programme de validation
-├── tests/
-│   └── test_convergence.cpp  # Test de convergence avec GoogleTest
-├── scripts/
-│   ├── plot_mesh.gp          # Figure du maillage
-│   └── plot_solution.gp      # Figure des températures aux nœuds
-└── docs/
-    └── mainpage.dox          # Page d’accueil de la documentation Doxygen
-```
 
 ## Utilisation
 
@@ -214,3 +185,37 @@ et du plus fin, est de 1,984. Il est proche de l’ordre deux attendu
 
 
 pour les éléments finis P1 sur ce cas test.
+
+
+
+
+## Structure du projet
+
+```text
+Projet_SolveurFEM/
+├── CMakeLists.txt
+├── Doxyfile
+├── README.md
+├── meshes/
+│   └── geometry.geo          # Géométrie du carré unité, taille de maille réglable
+├── include/
+│   ├── mesh.hpp              # Structure du maillage et lecture du format .msh
+│   ├── assembler.hpp         # Assemblage de K et F
+│   ├── solver.hpp            # Conditions de Dirichlet et résolution
+│   └── exporter.hpp          # Export pour Gmsh et gnuplot
+├── src/
+│   ├── mesh.cpp
+│   ├── assembler.cpp
+│   ├── solver.cpp
+│   └── exporter.cpp
+├── apps/
+│   └── main.cpp              # Programme de validation
+├── tests/
+│   └── test_convergence.cpp  # Test de convergence avec GoogleTest
+├── scripts/
+│   ├── plot_mesh.gp          # Figure du maillage
+│   └── plot_solution.gp      # Figure des températures aux nœuds
+└── docs/
+    └── mainpage.dox          # Page d’accueil de la documentation Doxygen
+```
+
