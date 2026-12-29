@@ -69,7 +69,6 @@ Sous Ubuntu ou Debian :
 sudo apt install build-essential cmake git libeigen3-dev gmsh gnuplot doxygen
 ```
 
-
 ## Utilisation
 
 ### Compiler le projet
@@ -94,7 +93,6 @@ Une fois la configuration terminée, compiler le projet :
 cmake --build build --config Release
 ```
 
-
 ### Générer le maillage et lancer le solveur
 
 Depuis la racine du dépôt, générer le maillage du carré unité, puis
@@ -108,23 +106,32 @@ cd build
 Avec Visual Studio, lancer `.\Release\solve.exe`. Sous Linux, lancer
 `./solve`. Le programme lit `mesh.msh` dans le dossier courant.
 
-### Lancer le test de convergence
+### Lancer les tests de convergence
 
-Si Gmsh est détecté par CMake, les quatre maillages du test sont générés
-lors de la compilation. Depuis `build`, lancer :
+Si Gmsh est détecté par CMake, les quatre maillages utilisés par les deux
+tests de convergence sont générés lors de la compilation. Depuis `build`,
+lancer :
 
 ```sh
 ctest -C Release --output-on-failure
 ```
 
-Pour afficher les erreurs et l’ordre de convergence dans le terminal,
+Pour afficher les erreurs et l’ordre de convergence de chaque test,
 utiliser `ctest -C Release -V`.
 
-### Visualiser la solution
+### Visualiser les solutions
 
-Après avoir lancé le solveur, ouvrir `solution.pos` dans Gmsh pour voir
-le champ de température. Pour obtenir les figures PNG, lancer les deux
-scripts depuis `build` :
+Après avoir lancé le solveur, ouvrir dans Gmsh les fichiers produits
+dans `build` :
+
+- `solution.pos` pour le cas affine sans source.
+- `solution_2d.pos` pour le cas sinusoïdal en deux dimensions.
+
+Dans Gmsh, `Alt + E` permet d’afficher les contours des triangles sur
+le champ de température.
+
+Pour produire les figures gnuplot du maillage et des températures aux
+nœuds du cas affine, lancer les scripts depuis `build` :
 
 ```sh
 gnuplot ../scripts/plot_mesh.gp
@@ -132,7 +139,6 @@ gnuplot ../scripts/plot_solution.gp
 ```
 
 Les fichiers `maillage.png` et `solution.png` sont créés dans `build`.
-
 
 ### Générer la documentation
 
@@ -145,38 +151,31 @@ cmake --build build --target doc
 
 Ouvrir ensuite `docs/doxygen/html/index.html`.
 
-
-
-
 ## Résultats numériques
 
-### Vérification du solveur
+### Vérification du solveur sur le cas affine
 
 On fixe la température à 1 sur le bord gauche et à 2 sur le bord droit.
 Les bords supérieur et inférieur sont isolés et le terme source est nul.
 La solution exacte est $u(x,y)=1+x$.
 
 Sur le maillage de 513 nœuds et 944 triangles, l’erreur nodale maximale
-mesurée sous Windows est de $7{,}33\times10^{-15}$. La température augmente
-de gauche à droite et reste constante dans la direction $y$.
-
+mesurée sous Windows est de $7{,}33\times10^{-15}$.
 
 ![Maillage triangulaire du carré unité](docs/figures/maillage.png)
 
 *Maillage du carré unité utilisé pour la vérification du solveur.*
 
-![Température aux nœuds du maillage](docs/figures/solution.png)
+![Champ de température du cas affine dans Gmsh](docs/figures/solution_gmsh_affine.png)
 
-*Température calculée aux nœuds. Elle augmente de 1 à 2 de gauche à droite,
-comme le prévoit la solution exacte* `u(x, y) = 1 + x`.
+*La température augmente de 1 à 2 de gauche à droite. Les contours des
+triangles sont superposés au champ de température.*
 
+### Convergence pour une solution dépendant de x
 
-
-
-### Test de convergence
-
-On utilise la solution exacte $u(x,y)=1+x+\sin(\pi x)$, qui correspond
-au second membre $f(x,y)=\pi^2\sin(\pi x)$.
+Le premier test utilise la solution exacte $u(x,y)=1+x+\sin(\pi x)$,
+avec $f(x,y)=\pi^2\sin(\pi x)$. Les conditions aux bords sont les mêmes
+que dans le cas affine.
 
 | Paramètre de taille $h$ | Erreur $L^2$ |
 | ---: | ---: |
@@ -185,13 +184,35 @@ au second membre $f(x,y)=\pi^2\sin(\pi x)$.
 | 0,050 | 0,00161709 |
 | 0,025 | 0,000409477 |
 
-Lorsque $h$ est divisé par deux, l’erreur est environ quatre fois plus
-petite. L’ordre observé, estimé à partir du maillage le plus grossier
-et du plus fin, est de 1,984. Il est proche de l’ordre deux attendu
+L’erreur diminue à chaque raffinement. Lorsque $h$ est divisé par deux,
+l’erreur est environ quatre fois plus petite. L’ordre observé est de **1,984**.
 
+### Convergence pour le cas sinusoïdal en deux dimensions
 
-pour les éléments finis P1 sur ce cas test.
+Le second test utilise la solution exacte
 
+$$
+u(x,y)=\sin(\pi x)\sin(\pi y),
+\qquad
+f(x,y)=2\pi^2\sin(\pi x)\sin(\pi y).
+$$
+
+On impose une température nulle sur les quatre bords de la plaque.
+
+| Paramètre de taille $h$ | Erreur $L^2$ |
+| ---: | ---: |
+| 0,200 | 0,03373 |
+| 0,100 | 0,00904475 |
+| 0,050 | 0,00234772 |
+| 0,025 | 0,000583113 |
+
+L’ordre observé est de **1,951**. Les deux tests donnent un ordre proche
+de deux en norme $L^2$, comme attendu pour les éléments finis P1 sur ces
+cas tests.
+
+![Champ de température du cas sinusoïdal dans Gmsh](docs/figures/solution_gmsh_sinus.png)
+
+*La température est nulle sur les bords et atteint environ 1 au centre de la plaque.*
 
 ## Structure du projet
 
@@ -213,9 +234,9 @@ Projet-Dev-Solveur-FEM/
 │   ├── solver.cpp
 │   └── exporter.cpp
 ├── apps/
-│   └── main.cpp              # Programme de validation
+│   └── main.cpp              # Résolution et export des deux cas
 ├── tests/
-│   └── test_convergence.cpp  # Test de convergence avec GoogleTest
+│   └── test_convergence.cpp  # Deux tests de convergence avec GoogleTest
 ├── scripts/
 │   ├── plot_mesh.gp          # Figure du maillage
 │   └── plot_solution.gp      # Figure des températures aux nœuds
@@ -223,5 +244,7 @@ Projet-Dev-Solveur-FEM/
     ├── mainpage.dox          # Page d’accueil de la documentation Doxygen
     └── figures/
         ├── maillage.png
-        └── solution.png
+        ├── solution_gmsh_affine.png
+        └── solution_gmsh_sinus.png
 ```
+
