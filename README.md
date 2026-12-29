@@ -98,3 +98,59 @@ Projet_SolveurFEM/
     └── mainpage.dox          # Page d’accueil de la documentation Doxygen
 ```
 
+## Utilisation
+
+### Compiler le projet
+
+Depuis la racine du dépôt, lancer les commandes suivantes. Sous Windows,
+utiliser le terminal développeur de Visual Studio.
+
+```sh
+cmake -S . -B build -DBUILD_TESTS=ON
+cmake --build build --config Release
+```
+
+Si CMake ne trouve pas Gmsh, relancer la configuration avec le chemin
+vers l’exécutable. Par exemple, sous Windows :
+
+```cmd
+cmake -S . -B build -DBUILD_TESTS=ON -DGMSH_EXE="C:/chemin/vers/gmsh.exe"
+```
+
+### Générer le maillage et lancer le solveur
+
+Depuis la racine du dépôt, générer le maillage du carré unité, puis
+entrer dans le dossier `build` :
+
+```sh
+cmake --build build --config Release --target maillage
+cd build
+```
+
+Avec Visual Studio, lancer `.\Release\solve.exe`. Sous Linux, lancer
+`./solve`. Le programme lit `mesh.msh` dans le dossier courant.
+
+### Lancer le test de convergence
+
+Si Gmsh est détecté par CMake, les quatre maillages du test sont générés
+lors de la compilation. Depuis `build`, lancer :
+
+```sh
+ctest -C Release --output-on-failure
+```
+
+Pour afficher les erreurs et l’ordre de convergence dans le terminal,
+utiliser `ctest -C Release -V`.
+
+### Visualiser la solution
+
+Après avoir lancé le solveur, ouvrir `solution.pos` dans Gmsh pour voir
+le champ de température. Pour obtenir les figures PNG, lancer les deux
+scripts depuis `build` :
+
+```sh
+gnuplot ../scripts/plot_mesh.gp
+gnuplot ../scripts/plot_solution.gp
+```
+
+Les fichiers `maillage.png` et `solution.png` sont créés dans `build`.
