@@ -1,4 +1,4 @@
-# Developpement d'un Solveur FEM 
+# Développement d’un solveur FEM
 
 Solveur en C++17 pour l’équation de Poisson en deux dimensions,
 discrétisée par éléments finis P1. Le problème modélise la conduction
@@ -187,12 +187,10 @@ et du plus fin, est de 1,984. Il est proche de l’ordre deux attendu
 pour les éléments finis P1 sur ce cas test.
 
 
-
-
 ## Structure du projet
 
 ```text
-Projet_SolveurFEM/
+Projet-Dev-Solveur-FEM/
 ├── CMakeLists.txt
 ├── Doxyfile
 ├── README.md
@@ -216,6 +214,8 @@ Projet_SolveurFEM/
 │   ├── plot_mesh.gp          # Figure du maillage
 │   └── plot_solution.gp      # Figure des températures aux nœuds
 └── docs/
-    └── mainpage.dox          # Page d’accueil de la documentation Doxygen
+    ├── mainpage.dox          # Page d’accueil de la documentation Doxygen
+    └── figures/
+        ├── maillage.png
+        └── solution.png
 ```
-
