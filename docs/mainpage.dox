@@ -35,5 +35,9 @@
  *  - Indices de nœuds numérotés à partir de 0.
  *  - Tags du carré unité : 1 = bas, 2 = droite, 3 = haut, 4 = gauche, 10 = surface.
  *
- * Voir aussi le fichier `README.md` pour la compilation et l'utilisation.
+ * @section suite Pour aller plus loin
+ *
+ * Le @ref tutoriel suit le programme de bout en bout, de la lecture du maillage à la
+ * visualisation, avec des extraits de code. Voir aussi le fichier `README.md` pour la
+ * compilation et l'utilisation.
  */

@@ -28,6 +28,14 @@ void exporter_maillage(const Mesh& m, const std::string& prefixe);
  * @param u       Valeurs de la solution aux nœuds (taille = nombre de nœuds).
  * @param fichier Fichier de sortie.
  * @throws std::runtime_error si le fichier ne peut pas être écrit.
+ *
+ * @par Exemple
+ * @code{.cpp}
+ * exporter_solution(m, u, "solution.dat");
+ * @endcode
+ * @code{.sh}
+ * gnuplot -e "fichier='solution.dat'; sortie='solution.png'" ../scripts/plot_solution.gp
+ * @endcode
  */
 void exporter_solution(const Mesh& m, const Eigen::VectorXd& u, const std::string& fichier);
 
@@ -41,5 +49,16 @@ void exporter_solution(const Mesh& m, const Eigen::VectorXd& u, const std::strin
  * @param u       Valeurs de la solution aux nœuds (taille = nombre de nœuds).
  * @param fichier Fichier de sortie.
  * @throws std::runtime_error si le fichier ne peut pas être écrit.
+ *
+ * @par Exemple
+ * @code{.cpp}
+ * exporter_pos(m, u, "solution.pos");
+ * @endcode
+ * @code{.sh}
+ * gmsh solution.pos              # la solution
+ * gmsh mesh.msh solution.pos     # solution et maillage superposés
+ * @endcode
+ *
+ * @see @ref tutoriel
  */
 void exporter_pos(const Mesh& m, const Eigen::VectorXd& u, const std::string& fichier);

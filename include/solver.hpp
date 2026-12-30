@@ -29,6 +29,14 @@
  * @return Le vecteur \f$u\f$ des valeurs aux nœuds.
  * @throws std::runtime_error si la factorisation ou la résolution échoue
  *         (par exemple si aucune condition de Dirichlet n'est imposée).
+ *
+ * @par Exemple
+ * @code{.cpp}
+ * // u = 0 en bas (tag 1), u = 1 en haut (tag 3), Neumann homogène à gauche et à droite
+ * Eigen::VectorXd u = resoudre(K, F, m, {{1, 0.0}, {3, 1.0}});
+ * @endcode
+ *
+ * @see assembler(), exporter_pos(), @ref tutoriel
  */
 Eigen::VectorXd resoudre(SpMat K,
                          Eigen::VectorXd F,
