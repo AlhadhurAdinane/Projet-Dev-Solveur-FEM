@@ -57,9 +57,9 @@ avec `Eigen::SimplicialLDLT`.
 | --- | --- | --- |
 | Compilateur C++17 (`g++` ou MSVC) et CMake ≥ 3.16 | Compilation | Oui |
 | [Eigen](https://eigen.tuxfamily.org) ≥ 3.3 | Algèbre linéaire creuse | Oui, téléchargé par CMake si absent |
-| Git | Téléchargement des dépendances | Si CMake doit télécharger Eigen ou GoogleTest |
+| Git | Téléchargement des dépendances | Si CMake doit télécharger Eigen ou Catch2 |
 | [Gmsh](https://gmsh.info) | Génération des maillages et visualisation | Pour générer les maillages |
-| GoogleTest | Tests | Téléchargé par CMake si les tests sont activés |
+| [Catch2](https://github.com/catchorg/Catch2) v3.8.1 | Tests | Téléchargé par CMake si les tests sont activés |
 | gnuplot | Création des figures PNG | Facultatif |
 | Doxygen | Génération de la documentation HTML | Facultatif |
 
@@ -108,16 +108,35 @@ Avec Visual Studio, lancer `.\Release\solve.exe`. Sous Linux, lancer
 
 ### Lancer les tests de convergence
 
-Si Gmsh est détecté par CMake, les quatre maillages utilisés par les deux
-tests de convergence sont générés lors de la compilation. Depuis `build`,
-lancer :
+Les deux tests de convergence sont réalisés avec Catch2.
+Ils vérifient que l'erreur $L^2$ diminue lors du raffinement
+du maillage et que l'ordre de convergence est proche de 2.
+
+Si Gmsh est détecté par CMake, les quatre maillages utilisés
+par les tests sont générés lors de la compilation.
+
+Sinon, les fichiers `mesh_h0.2.msh`, `mesh_h0.1.msh`,
+`mesh_h0.05.msh` et `mesh_h0.025.msh` doivent être générés
+manuellement et placés dans le dossier `build`.
+
+Depuis `build`, lancer :
 
 ```sh
 ctest -C Release --output-on-failure
 ```
 
-Pour afficher les erreurs et l’ordre de convergence de chaque test,
-utiliser `ctest -C Release -V`.
+Pour afficher les erreurs et l'ordre de convergence de chaque test,
+utiliser :
+
+```sh
+ctest -C Release -V
+```
+
+Les deux tests ont été exécutés avec succès sous Windows :
+
+```text
+100% tests passed, 0 tests failed out of 2
+```
 
 ### Visualiser les solutions
 
@@ -236,7 +255,7 @@ Projet-Dev-Solveur-FEM/
 ├── apps/
 │   └── main.cpp              # Résolution et export des deux cas
 ├── tests/
-│   └── test_convergence.cpp  # Deux tests de convergence avec GoogleTest
+│   └── test_convergence.cpp  # Deux tests de convergence avec Catch2
 ├── scripts/
 │   ├── plot_mesh.gp          # Figure du maillage
 │   └── plot_solution.gp      # Figure des températures aux nœuds
