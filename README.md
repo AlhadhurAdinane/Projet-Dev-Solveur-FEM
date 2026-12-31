@@ -138,6 +138,19 @@ Les deux tests ont été exécutés avec succès sous Windows :
 100% tests passed, 0 tests failed out of 2
 ```
 
+### Intégration continue (CI)
+
+Nous utilisons GitHub Actions pour compiler le projet
+et lancer les tests automatiquement.
+
+Le fichier `.github/workflows/ci.yml` permet d'installer
+les dépendances, de configurer et compiler le projet avec CMake
+et de lancer les tests de convergence avec CTest.
+
+Le workflow se lance à chaque push et lors d'une pull request
+vers la branche `main`.
+
+
 ### Visualiser les solutions
 
 Après avoir lancé le solveur, ouvrir dans Gmsh les fichiers produits
@@ -237,33 +250,38 @@ cas tests.
 
 ```text
 Projet-Dev-Solveur-FEM/
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # Intégration continue
+├── .gitignore
 ├── CMakeLists.txt
 ├── Doxyfile
 ├── README.md
 ├── meshes/
-│   └── geometry.geo          # Géométrie du carré unité, taille de maille réglable
+│   └── geometry.geo            # Géométrie du carré unité, taille de maille réglable
 ├── include/
-│   ├── mesh.hpp              # Structure du maillage et lecture du format .msh
-│   ├── assembler.hpp         # Assemblage de K et F
-│   ├── solver.hpp            # Conditions de Dirichlet et résolution
-│   └── exporter.hpp          # Export pour Gmsh et gnuplot
+│   ├── mesh.hpp                # Structure du maillage et lecture du format .msh
+│   ├── assembler.hpp           # Assemblage de K et F
+│   ├── solver.hpp              # Conditions de Dirichlet et résolution
+│   └── exporter.hpp            # Export pour Gmsh et gnuplot
 ├── src/
 │   ├── mesh.cpp
 │   ├── assembler.cpp
 │   ├── solver.cpp
 │   └── exporter.cpp
 ├── apps/
-│   └── main.cpp              # Résolution et export des deux cas
+│   └── main.cpp                # Résolution et export des deux cas
 ├── tests/
-│   └── test_convergence.cpp  # Deux tests de convergence avec Catch2
+│   └── test_convergence.cpp    # Deux tests de convergence avec Catch2
 ├── scripts/
-│   ├── plot_mesh.gp          # Figure du maillage
-│   └── plot_solution.gp      # Figure des températures aux nœuds
+│   ├── plot_mesh.gp            # Figure du maillage
+│   └── plot_solution.gp        # Figure des températures aux nœuds
 └── docs/
-    ├── mainpage.dox          # Page d’accueil de la documentation Doxygen
+    ├── mainpage.dox            # Page d’accueil de la documentation Doxygen
+    ├── tutoriel.dox            # Tutoriel d'utilisation du solveur
     └── figures/
         ├── maillage.png
+        ├── solution.png
         ├── solution_gmsh_affine.png
         └── solution_gmsh_sinus.png
 ```
-
