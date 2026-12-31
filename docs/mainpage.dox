@@ -1,10 +1,10 @@
 /**
  * @mainpage Projet SolveurFEM
  *
- * Mini solveur éléments finis P1 en C++17 pour l'équation de Laplace 2D, avec maillage
- * généré par Gmsh et algèbre linéaire creuse d'Eigen.
+ * Solveur éléments finis P1 en C++17 pour l'équation de Poisson 2D.
+ * Le maillage est généré avec Gmsh et le système linéaire est résolu avec Eigen.
  *
- * @section modele Problème résolu
+ *@section modele Problème résolu
  *
  * On cherche \f$u\f$ sur un domaine \f$\Omega\f$ tel que
  * \f[ -\Delta u = f \ \text{dans } \Omega, \qquad u = g \ \text{sur } \Gamma_D, \qquad
@@ -18,7 +18,7 @@
  * |-------------------|-------------------------------------------------------------------|
  * | mesh.hpp          | Structure Mesh et lecture du fichier `.msh` de Gmsh               |
  * | assembler.hpp     | Matrices élémentaires P1 et assemblage de \f$K\f$ et \f$F\f$      |
- * | solver.hpp        | Conditions de Dirichlet par tag, résolution (Cholesky creux)      |
+ * | solver.hpp | Conditions de Dirichlet par tag et résolution avec Eigen::SimplicialLDLT |
  * | exporter.hpp      | Export du maillage et de la solution (gnuplot, Gmsh)              |
  *
  * @section chaine Chaîne de calcul
@@ -40,4 +40,8 @@
  * Le @ref tutoriel suit le programme de bout en bout, de la lecture du maillage à la
  * visualisation, avec des extraits de code. Voir aussi le fichier `README.md` pour la
  * compilation et l'utilisation.
+ *
+ * Les tests de convergence sont réalisés avec Catch2.
+ * Le fichier `README.md` explique aussi comment lancer les tests
+ * et présente l'intégration continue avec GitHub Actions.
  */

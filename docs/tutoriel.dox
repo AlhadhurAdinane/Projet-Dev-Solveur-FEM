@@ -83,8 +83,10 @@
  * std::cout << "erreur max = " << err << "\n";   // de l'ordre de 1e-3 pour h = 0.05
  * @endcode
  *
- * Pour des éléments P1, diviser la taille de maille \f$h\f$ par 2 divise l'erreur par 4
- * (ordre 2) : c'est ce que vérifie `tests/test_convergence.cpp`.
+ * Dans les tests de convergence, on calcule l'erreur en norme \f$L^2\f$.
+ * Pour les éléments finis P1, on attend un ordre de convergence proche de 2.
+ * Lorsque \f$h\f$ est divisé par 2, l'erreur est environ divisée par 4.
+ * Ces tests sont réalisés avec Catch2 dans `tests/test_convergence.cpp`.
  *
  * @section tuto_visualisation 6. Exporter et visualiser
  *
@@ -107,7 +109,7 @@
  *
  * @code{.sh}
  * gnuplot ../scripts/plot_mesh.gp
- * gnuplot -e "fichier='solution.dat'; sortie='solution.png'" ../scripts/plot_solution.gp
+ * gnuplot ../scripts/plot_solution.gp
  * @endcode
  *
  * @section tuto_complet Programme complet
