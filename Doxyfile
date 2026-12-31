@@ -3,7 +3,7 @@
 # (ou : cmake --build build --target doc). Resultat : docs/doxygen/html/index.html
 
 PROJECT_NAME           = "Projet SolveurFEM"
-PROJECT_BRIEF          = "Solveur elements finis P1 2D pour l'equation de Laplace"
+PROJECT_BRIEF          = "Solveur elements finis P1 2D pour l'equation de Poisson"
 OUTPUT_LANGUAGE        = French
 OUTPUT_DIRECTORY       = docs/doxygen
 
@@ -29,3 +29,4 @@ USE_MATHJAX            = YES
 
 # Pas besoin de Graphviz
 HAVE_DOT               = NO
+

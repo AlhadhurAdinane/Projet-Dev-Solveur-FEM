@@ -36,6 +36,7 @@ _deps/
 *.csv
 
 # Editeurs et environnements locaux
+.vs/
 .vscode/
 .idea/
 *.swp
@@ -45,3 +46,4 @@ Thumbs.db
 docs/doxygen/
 .Rhistory
 avertissements.txt
+

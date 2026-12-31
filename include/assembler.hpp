@@ -20,7 +20,7 @@ using SpMat = Eigen::SparseMatrix<double>;
  * la matrice élémentaire vaut
  * \f[ K^e_{ij} = \frac{b_i b_j + c_i c_j}{4A}. \f]
  * Le second membre est calculé en évaluant \f$f\f$ au barycentre \f$G\f$ du triangle :
- * \f[ F^e_i = f(G)\,\frac{A}{3}. \f]
+ * \f[ F^e_i \approx f(G)\,\frac{A}{3}. \f]
  *
  * Les conditions aux limites **ne sont pas** prises en compte ici : voir resoudre().
  *

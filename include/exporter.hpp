@@ -34,7 +34,7 @@ void exporter_maillage(const Mesh& m, const std::string& prefixe);
  * exporter_solution(m, u, "solution.dat");
  * @endcode
  * @code{.sh}
- * gnuplot -e "fichier='solution.dat'; sortie='solution.png'" ../scripts/plot_solution.gp
+ * gnuplot ../scripts/plot_solution.gp
  * @endcode
  */
 void exporter_solution(const Mesh& m, const Eigen::VectorXd& u, const std::string& fichier);
