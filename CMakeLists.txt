@@ -76,20 +76,19 @@ if(BUILD_APPS)
     )
 endif()
 
-# Tests (GoogleTest)
+#Tests Catch2
+
 if(BUILD_TESTS)
     include(FetchContent)
     FetchContent_Declare(
-        googletest
-        GIT_REPOSITORY https://github.com/google/googletest.git
-        GIT_TAG v1.15.2
+        Catch2
+        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+        GIT_TAG v3.8.1
         GIT_SHALLOW TRUE
     )
-    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-    FetchContent_MakeAvailable(googletest)
+    FetchContent_MakeAvailable(Catch2)
 
     enable_testing()
-    include(GoogleTest)
 
     add_executable(fem_tests
         tests/test_convergence.cpp
@@ -98,14 +97,19 @@ if(BUILD_TESTS)
     target_link_libraries(fem_tests
         PRIVATE
             fem_core
-            GTest::gtest_main
+            Catch2::Catch2WithMain
     )
 
+    list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
+    include(Catch)
+
     # Le test lit les fichiers mesh_h*.msh dans le dossier de compilation.
-    gtest_discover_tests(fem_tests
+    catch_discover_tests(fem_tests
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     )
 endif()
+
+
 
 # Generation du maillage (a la demande)
 # cmake --build build --target maillage

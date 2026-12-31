@@ -1,4 +1,6 @@
-#include <gtest/gtest.h>
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
 #include <array>
 #include <cmath>
 #include <functional>
@@ -63,7 +65,7 @@ static void verifier_convergence(const function<double(double, double)>& source,
     array<double, 4> erreurs{};
 
     for (size_t i = 0; i < fichiers.size(); ++i) {
-        SCOPED_TRACE(fichiers[i]);
+        INFO("Maillage : " << fichiers[i]);
         const Mesh m = lire_msh(fichiers[i]);
 
         SpMat K;
@@ -74,23 +76,32 @@ static void verifier_convergence(const function<double(double, double)>& source,
         erreurs[i] = erreur_l2(m, u, exacte);
         cout << fichiers[i] << " : erreur L2 = " << erreurs[i] << '\n';
 
-        ASSERT_GT(erreurs[i], 0.0);
+        REQUIRE(erreurs[i] > 0.0);
         if (i > 0) {
-            EXPECT_LT(erreurs[i], erreurs[i - 1]);
+            CHECK(erreurs[i] < erreurs[i - 1]);
         }
     }
 
     // Le paramètre de taille h est divisé par 8 entre les deux extrêmes
     const double ordre = log(erreurs.front() / erreurs.back()) / log(8.0);
     cout << "Ordre observe : " << ordre << '\n';
-    EXPECT_NEAR(ordre, 2.0, 0.4);
+    CHECK(ordre == Catch::Approx(2.0).margin(0.4));
 }
 
-TEST(Convergence, ErreurL2) {
-    verifier_convergence(second_membre_x, solution_exacte_x, { { 4, 1.0 },{ 2, 2.0 } });
+TEST_CASE("Erreur L2", "[convergence]") {
+    verifier_convergence(
+        second_membre_x,
+        solution_exacte_x,
+        { { 4, 1.0 },{ 2, 2.0 } }
+    );
 }
 
-TEST(Convergence, ErreurL2Sinus2D) {
-    verifier_convergence(second_membre_sinus, solution_exacte_sinus,
-        { { 1, 0.0 },{ 2, 0.0 },{ 3, 0.0 },{ 4, 0.0 } });
+TEST_CASE("Erreur L2 Sinus 2D", "[convergence]") {
+    verifier_convergence(
+        second_membre_sinus,
+        solution_exacte_sinus,
+        { { 1, 0.0 },{ 2, 0.0 },{ 3, 0.0 },{ 4, 0.0 } }
+    );
 }
+
+
